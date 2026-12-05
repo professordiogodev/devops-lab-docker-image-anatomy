@@ -82,12 +82,57 @@ Fill in `findings.json` (every field is a fact you can read from `docker history
 
 ## Round 4 - Propose the replacement
 
-Request changes with a better Dockerfile. Write `Dockerfile.fixed` (see its comments) and `.dockerignore`. Rules:
+Request changes with a better Dockerfile. Write `Dockerfile.fixed` (see its comments) and `.dockerignore`.
+
+> [!NOTE]
+> **You have not written a Dockerfile yet: that is tomorrow's lesson.** You already *read* one (`Dockerfile.legacy`), and that is most of the skill. The nine words you need are below; the box after the rules shows the shape. Writing it is allowed to take a while: this is the longest round of the lab.
+
+| Instruction | What it does |
+|-------------|--------------|
+| `FROM image AS name` | starts a new **stage** from a base image. A file with two `FROM` lines is a **multi-stage** build |
+| `WORKDIR /dir` | the folder the next instructions work in |
+| `COPY src dest` | copies files from your folder into the image (`COPY --from=name src dest` copies from an earlier stage) |
+| `RUN command` | runs a command at build time and keeps the result as a layer |
+| `ENV NAME=value` | sets an environment variable |
+| `USER 10001` | every later instruction and the container itself run as this (numeric) user |
+| `EXPOSE 8000` | documents the port |
+| `HEALTHCHECK CMD ...` | the command Docker runs to ask "are you alive?" |
+| `CMD [...]` | what the container runs when it starts |
+
+Rules:
 
 - `python:3.12-slim`, **multi-stage**: dependencies installed in a build stage, only the result copied into the final one;
 - only `requirements.txt` (the runtime), no pip cache, no tests or docs, no compiler in the final image;
 - the secret is **not needed to run Pollie**, so it simply must not be copied. (If a build ever *does* need a secret, use `RUN --mount=type=secret,id=...`: it is available to that one `RUN` and never stored in a layer.)
 - numeric non-root `USER`, a `HEALTHCHECK` without `curl`, the same `CMD` as before.
+
+<details>
+<summary>Show the shape of a multi-stage Dockerfile (fill in the gaps)</summary>
+
+The idea: stage 1 (`build`) has the tools and installs the dependencies into a folder. Stage 2 (the final image) starts clean and copies **only that folder** and the application, so no compiler, no cache and no secret travel with it.
+
+```dockerfile
+# ---- stage 1: build (may be big, is thrown away) ----
+FROM python:3.12-slim AS build
+WORKDIR /app
+COPY pollie/requirements.txt .
+RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
+
+# ---- stage 2: the image you ship ----
+FROM python:3.12-slim
+WORKDIR /app
+COPY --from=build /install /usr/local
+COPY pollie/pollie/ ./pollie/         # the application package only (check the folder names: ls pollie)
+ENV POLLIE_ENV=production
+# GAP 1: create or use a numeric non-root user and switch to it (USER ...)
+EXPOSE 8000
+# GAP 2: HEALTHCHECK CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz')"
+# GAP 3: the same CMD as Dockerfile.legacy
+```
+
+Which folder holds `requirements.txt`, and where is the Python package? Look with `ls pollie` before you copy. The `.dockerignore` lists what a `COPY` must never see: at least `secrets/`, `.env`, `.git`, `*.md` and the tests.
+
+</details>
 
 ```bash
 docker build -f Dockerfile.fixed -t pollie-fixed:1 .
