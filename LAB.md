@@ -31,7 +31,7 @@ The previous team says the secret is gone. The buyer says prove it. You will fin
 
 ## Round 0 - Check out the pull request
 
-Fork this repository, clone your fork and run `./setup.sh`. It clones Pollie, **plants a random token** in `secrets/registry.env` and builds the legacy image from `Dockerfile.legacy`. Read `Dockerfile.legacy` first, as the previous team wrote it, and review it line by line before you run anything else: which lines worry you, and why? The token is different on every machine, so nobody can copy an answer.
+Fork this repository, clone your fork and run `./setup.sh` (without `sudo`). It clones Pollie, **plants a random token** in `secrets/registry.env` and builds the legacy image from `Dockerfile.legacy`. Read `Dockerfile.legacy` first, as the previous team wrote it, and review it line by line before you run anything else: which lines worry you, and why? The token is different on every machine, so nobody can copy an answer.
 
 ---
 
