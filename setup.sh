@@ -5,7 +5,7 @@ if [ "$(id -u)" -eq 0 ] && [ -n "${SUDO_USER:-}" ]; then echo "Run this without 
 cd "$(dirname "$0")"
 for c in docker git python3; do command -v "$c" >/dev/null || { echo "MISSING: $c"; exit 1; }; done
 docker info >/dev/null 2>&1 || { echo "Docker is not running."; exit 1; }
-[ -d pollie ] || git clone -q -c advice.detachedHead=false --depth 1 --branch v0.1.1 https://github.com/professordiogodev/pollie.git pollie || { echo "could not clone pollie"; exit 1; }
+[ -d pollie ] || git clone -q -c advice.detachedHead=false --depth 1 --branch v0.1.1 https://github.com/professordiogodev/pollie.git pollie 2>/dev/null || { echo "could not clone pollie"; exit 1; }
 mkdir -p secrets
 TOKEN="ghp_$(python3 -c 'import secrets;print(secrets.token_hex(16))')"
 printf 'REGISTRY_TOKEN=%s\n' "$TOKEN" > secrets/registry.env
