@@ -25,7 +25,7 @@
 
 ## 🎬 The situation
 
-<p align="center"><img src="assets/gifs/situation.gif?v=51b16246" width="300" alt="Image layers stacking up: a rm in a later layer only hides the file, layer 2 still holds the secret"></p>
+<p align="center"><img src="assets/gifs/situation.gif?v=b8bac57a" width="300" alt="Image layers stacking up: a rm in a later layer only hides the file, layer 2 still holds the secret"></p>
 
 Your company is being acquired. The buyer's security engineer, who has been reading your repositories all week, opened one pull request and assigned **you** to review it, because you are the one who knows Docker.
 
